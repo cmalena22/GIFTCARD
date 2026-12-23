@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tu regalo de Navidad</title>
+<meta name="claude:search" content="Una gift card navideña sorpresa. Quien la recibe intenta pulsar el botón Sí, que se escapa cinco veces por la pantalla; luego la tarjeta se desenvuelve y se raspa para descubrir el monto. Cielo rojo, pinos, nieve y una tarjeta verde con lazo. También: tarjeta de regalo, raspadita, scratch card de Navidad.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#b01e2b;--red-d:#8c1420;--moon:#c63a40;--pine:#0f4a38;--pine-d:#0a3528;--gold:#f6c453;--snow:#fffaf4;--ink:#3a0d12}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;display:flex;flex-direction:column}
+h1,h2{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+
+/* Cielo */
+.sky{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.5vh,34px);padding:84px 20px 56px;background:linear-gradient(var(--red-d),var(--red) 60%);color:#fff;text-align:center;overflow:clip}
+.sky>*{position:relative}
+.sky .deco{position:absolute;pointer-events:none}
+.moon{width:min(620px,125vw);aspect-ratio:1;border-radius:50%;background:var(--moon);left:50%;top:54%;translate:-50% -50%}
+.lights{top:0;left:50%;width:1400px;translate:-50% 0}
+.hills{left:0;bottom:-1px;width:100%;height:clamp(150px,30vh,270px)}
+h1{font-size:clamp(34px,7vw,54px)}
+
+/* Tarjeta */
+.card{width:min(440px,100%);aspect-ratio:1.5;z-index:2}
+.face{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:linear-gradient(140deg,#17634b,var(--pine) 55%,var(--pine-d));box-shadow:0 18px 0 -8px #0003,0 0 0 1px #ffffff26 inset;padding:5.5% 6%;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#fff}
+.face>svg{position:absolute;right:-6%;top:-14%;width:42%;opacity:.16}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;position:relative}
+.row b{font:400 clamp(23px,6.4vw,31px)/1.1 "Berkshire Swash",Georgia,serif}
+.row span{font-size:15px;overflow-wrap:anywhere}
+.scratch{position:relative;height:50%;border-radius:12px;overflow:hidden;background:var(--snow);color:var(--red);display:grid;place-items:center}
+.scratch output{font:400 clamp(52px,15vw,74px)/1 "Berkshire Swash",Georgia,serif}
+canvas#foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}
+canvas#foil:active{cursor:grabbing}
+canvas#foil.off{opacity:0;pointer-events:none}
+
+/* Envoltura */
+.wrap{position:absolute;inset:-1px;transition:visibility 0s .8s}
+.half{position:absolute;top:0;bottom:0;width:50.2%;background:repeating-linear-gradient(135deg,#fff6e6 0 16px,#f3ddbd 16px 32px);transition:transform .8s cubic-bezier(.5,0,.8,.5),opacity .8s}
+.half::before,.half::after{content:"";position:absolute;background:#d42c3a}
+.half::before{left:0;right:0;top:50%;height:34px;margin-top:-17px}
+.half::after{top:0;bottom:0;width:18px}
+.half.l{left:0;border-radius:20px 0 0 20px}.half.l::after{right:0}
+.half.r{right:0;border-radius:0 20px 20px 0}.half.r::after{left:0}
+.bow{position:absolute;left:50%;top:50%;width:44%;translate:-50% -56%;transition:transform .7s,opacity .7s}
+.open .wrap{visibility:hidden;pointer-events:none}
+.open .l{transform:translateX(-80%) rotate(-16deg);opacity:0}
+.open .r{transform:translateX(80%) rotate(16deg);opacity:0}
+.open .bow{transform:translateY(-150%) rotate(20deg);opacity:0}
+
+/* Nieve: pregunta y mensaje */
+.ground{position:relative;z-index:3;background:var(--snow);padding:8px 20px max(32px,5vh);text-align:center;display:grid;justify-items:center;align-content:start;min-height:228px}
+.ground>div{display:grid;justify-items:center;gap:14px;max-width:560px}
+h2{font-size:clamp(27px,5.4vw,38px)}
+.btns{display:flex;gap:16px;margin-top:4px}
+button{font:700 18px/1 Figtree,system-ui,sans-serif;min-height:54px;min-width:124px;padding:0 26px;border-radius:27px;border:0;cursor:pointer;color:var(--ink);background:#f0dfcf;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--pine);outline-offset:3px}
+#si{position:relative;z-index:5;background:var(--gold);box-shadow:0 4px 0 #b9811a;transition:transform .32s cubic-bezier(.3,1.5,.6,1);user-select:none;-webkit-user-select:none}
+#msg{min-height:1.5em;font-weight:600;color:var(--red)}
+#skip{position:absolute;opacity:0;pointer-events:none}
+#skip:focus{position:static;opacity:1;pointer-events:auto}
+#again{min-height:46px;font-size:16px;margin-top:4px}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="sky">
+    <div class="deco moon"></div>
+    <svg class="deco lights" id="lights" viewBox="0 0 1400 80" aria-hidden="true"></svg>
+    <svg class="deco hills" id="hills" aria-hidden="true"></svg>
+    <h1 id="title">Hay un regalo con tu nombre</h1>
+    <div class="card" id="card">
+      <div class="face">
+        <svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="flake" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"></g></svg>
+        <div class="row"><b>Gift card</b><span id="para"></span></div>
+        <div class="scratch"><output id="monto" aria-hidden="true"></output><canvas id="foil"></canvas></div>
+        <div class="row"><span>Para usar donde tú quieras</span></div>
+      </div>
+      <div class="wrap" aria-hidden="true">
+        <div class="half l"></div><div class="half r"></div>
+        <svg class="bow" viewBox="0 0 200 130">
+          <path d="M92 66 58 126l22-8 10 12 16-58zM108 66l34 60-22-8-10 12-16-58z" fill="#a81623"/>
+          <path d="M100 60C70 8 14-4 8 28s42 54 92 38z" fill="#e23a48"/><path d="M100 60c30-52 86-64 92-32s-42 54-92 38z" fill="#d42c3a"/>
+          <path d="M96 60C74 30 38 16 30 32s28 32 66 30zM104 60c22-30 58-44 66-28s-28 32-66 30z" fill="#a81623"/>
+          <rect x="82" y="44" width="36" height="36" rx="12" fill="#ee5562"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="ground">
+    <div id="ask">
+      <h2>¿Deseas abrir tu gift card?</h2>
+      <div class="btns"><button id="si" type="button">Sí</button><button id="no" type="button">No</button></div>
+      <p id="msg" role="status"></p>
+    </div>
+    <div id="scr" hidden>
+      <h2>¡Ahora sí, raspa tu tarjeta!</h2>
+      <p>Pasa el dedo o el mouse sobre la parte plateada para descubrir tu regalo.</p>
+      <button id="skip" type="button">Descubrir sin raspar</button>
+    </div>
+    <div id="end" hidden tabindex="-1">
+      <h2>¡Sorpresa! Feliz Navidad</h2>
+      <p>Este año no quise adivinar qué te gustaría, así que el regalo lo eliges tú. Date un gusto de abeja reina, como los que te gustan, jajaja Gracias por estar siempre. ¡Feliz Navidad, brow, es arrecho ser tu sister! ¡Te quiero mucho!</p>
+      <p><strong>Toma una captura y envíamela para darte tu regalo.</strong></p>
+      <button id="again" type="button">Ver otra vez</button>
+    </div>
+  </section>
+</main>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<script>
+{
+/* ============================================================
+   CAMBIA AQUÍ LOS NOMBRES Y LOS MONTOS
+   Cada hermano abre la página con su propio enlace:
+     index.html#hermano1    index.html#hermano2    ...
+   El texto antes de los dos puntos es lo que va después del #
+   (solo minúsculas y números, sin espacios ni tildes).
+   ============================================================ */
+const REGALOS = {
+  hermano1: { nombre: 'Hermano 1', monto: 20 },
+  hermano2: { nombre: 'Hermano 2', monto: 20 },
+  hermano3: { nombre: 'Hermano 3', monto: 20 }
+};
+const GENERAL = { nombre: 'ti', monto: 20 };   // si el enlace no lleva #
+const MONEDA = '$';
+const ESCAPES = 5;                             // veces que huye el botón Sí
+
+const HUYE = ['¡Uy, casi!', '¡Más rápido, que se escapa!', '¿Seguro que la quieres?', '¡Te falta poquito!', 'Está bien, me rindo. ¡Ahora sí, ábrela!'];
+const NO = ['El «no» está de vacaciones en el Polo Norte.', 'A un regalo no se le dice que no.', 'Respuesta incorrecta. Prueba con el «sí».'];
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const card = $('card'), si = $('si'), foil = $('foil'), g = foil.getContext('2d', { willReadFrequently: true });
+let n, nos, lock, visited, scratching, moves, done, last;
+
+/* ---------- Dibujos ---------- */
+const arm = '<path d="M0 0V-42M0-26l-11-10M0-26l11-10M0-14l-8-7M0-14l8-7"/>';
+$('flake').innerHTML = [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a})">${arm}</g>`).join('');
+
+const wireY = x => 14 + 24 * Math.abs(Math.sin(x / 1400 * Math.PI * 5));
+let wire = 'M0 14';
+for (let x = 10; x <= 1400; x += 10) wire += `L${x} ${wireY(x).toFixed(1)}`;
+$('lights').innerHTML = `<path d="${wire}" fill="none" stroke="#5c0c15" stroke-width="3"/>` +
+  Array.from({ length: 28 }, (_, i) => {
+    const x = 25 + i * 50, y = wireY(x);
+    return `<rect x="${x - 4}" y="${y - 2}" width="8" height="8" rx="2" fill="#5c0c15"/><ellipse cx="${x}" cy="${y + 16}" rx="8" ry="12" fill="${['#f6c453', '#fff6e6', '#3fa37c'][i % 3]}"/><ellipse cx="${x - 3}" cy="${y + 12}" rx="2" ry="4" fill="#fff" opacity=".7"/>`;
+  }).join('');
+
+const pine = (x, y, s, c, d) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-5" y="-8" width="10" height="16" fill="#5a2a1c"/>` +
+  [[0, 44, 52], [-34, 36, 46], [-64, 27, 40]].map(([b, w, h]) =>
+    `<path d="M0 ${b - h - 6}Q${w * .35} ${b - h * .4} ${w} ${b - 6}Q0 ${b + 6} ${-w} ${b - 6}Q${-w * .35} ${b - h * .4} 0 ${b - h - 6}" fill="${c}"/><path d="M0 ${b - h - 6}Q${w * .35} ${b - h * .4} ${w} ${b - 6}Q${w * .5} ${b} 0 ${b}Z" fill="${d}"/>`).join('') +
+  '<path d="M0-112Q6-96 14-86Q0-92-14-86Q-6-96 0-112" fill="#fffaf4"/></g>';
+const hills = () => {
+  const s = $('hills'), w = s.clientWidth, h = s.clientHeight, k = h / 220;
+  s.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const far = [], near = [];
+  for (let x = 14; x < w; x += 62 * k) far.push(pine(x, h * (.62 - .1 * Math.sin(x / w * 6)), .55 * k, '#7d2a35', '#6d1f2b'));
+  const spots = w < 600 ? [.03, .97] : [.03, .12, .22, .79, .89, .98];
+  spots.forEach((f, i) => near.push(pine(w * f, h * (.86 - .05 * (i % 2)), (w < 600 ? 1 : 1.35 - .3 * (i % 2)) * k, '#17634b', '#0f4a38')));
+  s.innerHTML = `${far.join('')}<path d="M0 ${h * .62}Q${w * .25} ${h * .4} ${w * .5} ${h * .62}T${w} ${h * .56}V${h}H0Z" fill="#f2cfc6"/>${near.join('')}<path d="M0 ${h * .84}Q${w * .22} ${h * .7} ${w * .52} ${h * .86}T${w} ${h * .82}V${h}H0Z" fill="#fffaf4"/>`;
+};
+
+/* ---------- Lámina plateada ---------- */
+const paint = () => {
+  const r = foil.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  // offsetWidth ignora la inclinación de la tarjeta
+  const w = foil.offsetWidth || r.width, h = foil.offsetHeight || r.height;
+  foil.width = w * d; foil.height = h * d;
+  g.setTransform(d, 0, 0, d, 0, 0);
+  const s = g.createLinearGradient(0, 0, w, h);
+  [['0', '#b9bec4'], ['.35', '#e9ecee'], ['.55', '#c3c8cd'], ['.8', '#eef0f1'], ['1', '#aeb4ba']].forEach(([o, c]) => s.addColorStop(+o, c));
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = s; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#ffffffb0'; g.lineWidth = 1.5;
+  for (let i = 0; i < 14; i++) {
+    const x = (i * 97 + 20) % w, y = (i * 53 + 14) % h;
+    for (let a = 0; a < 3; a++) { const c = Math.cos(a * Math.PI / 3) * 7, e = Math.sin(a * Math.PI / 3) * 7; g.beginPath(); g.moveTo(x - c, y - e); g.lineTo(x + c, y + e); g.stroke(); }
+  }
+  g.fillStyle = '#4b5259'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `${Math.min(34, w / 9)}px "Berkshire Swash",Georgia,serif`;
+  g.fillText('Raspa aquí', w / 2, h / 2);
+};
+const point = e => {
+  const r = foil.getBoundingClientRect();
+  return [(e.clientX - r.left) / r.width * foil.offsetWidth, (e.clientY - r.top) / r.height * foil.offsetHeight];
+};
+const rub = e => {
+  const p = point(e);
+  g.globalCompositeOperation = 'destination-out';
+  g.lineWidth = Math.max(34, foil.offsetHeight * .36); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#000';
+  g.beginPath(); g.moveTo(...last); g.lineTo(p[0] + .01, p[1]); g.stroke();
+  last = p;
+  if (++moves % 8 === 0) check();
+};
+const check = () => {
+  const { data } = g.getImageData(0, 0, foil.width, foil.height);
+  let clear = 0, all = 0;
+  for (let i = 3; i < data.length; i += 4 * 37) { all++; if (data[i] < 80) clear++; }
+  if (clear / all > .55) reveal();
+};
+foil.addEventListener('pointerdown', e => {
+  if (done || !card.classList.contains('open')) return;
+  scratching = true; last = point(e);
+  try { foil.setPointerCapture(e.pointerId); } catch {}
+  rub(e);
+});
+foil.addEventListener('pointermove', e => { if (scratching && !done) rub(e); });
+for (const t of ['pointerup', 'pointercancel']) foil.addEventListener(t, () => { if (scratching && !done) check(); scratching = false; });
+
+/* ---------- Pasos ---------- */
+const shake = k => calm || card.animate([
+  { transform: 'none' }, { transform: `translate(${-14 * k}px,-10px) rotate(${-5 * k}deg)` }, { transform: `translate(${14 * k}px,4px) rotate(${5 * k}deg)` },
+  { transform: `translate(${-8 * k}px,-4px) rotate(${-3 * k}deg)` }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' });
+
+const show = id => { for (const s of ['ask', 'scr', 'end']) $(s).hidden = s !== id; };
+
+const flee = e => {
+  if (performance.now() < lock) return;
+  lock = performance.now() + 420;
+  const w = si.offsetWidth, h = si.offsetHeight, m = 14;
+  const base = $('no').getBoundingClientRect();          // referencia que no se mueve
+  const home = { x: base.left - 16 - w, y: base.top };
+  const W = document.documentElement.clientWidth, H = innerHeight;
+  const now = si.getBoundingClientRect();
+  if (!visited.length) visited.push([now.left, now.top], [base.left, base.top]);
+  const avoid = e && e.clientX ? [...visited, [e.clientX - w / 2, e.clientY - h / 2]] : visited;
+  // De 40 puntos al azar elige el más lejano de donde ya estuvo
+  let best, far = -1;
+  for (let i = 0; i < 40; i++) {
+    const x = m + Math.random() * (W - w - 2 * m), y = m + Math.random() * (H - h - 2 * m);
+    const d = Math.min(...avoid.map(([a, b]) => Math.hypot(a - x, b - y)));
+    if (d > far) { far = d; best = [x, y]; }
+  }
+  visited.push(best);
+  si.style.transform = `translate(${best[0] - home.x}px,${best[1] - home.y}px)`;
+  $('msg').textContent = HUYE[n >= ESCAPES - 1 ? HUYE.length - 1 : n % (HUYE.length - 1)];
+  n++;
+  if (n >= ESCAPES) si.textContent = '¡Sí, abrir!';
+  shake(n % 2 ? 1 : -1);
+};
+si.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && n < ESCAPES) flee(e); });
+si.addEventListener('pointerdown', e => { if (n < ESCAPES) flee(e); });
+si.addEventListener('click', e => {
+  if (n < ESCAPES) return flee(e);
+  if (performance.now() < lock) return;
+  shake(1);
+  card.classList.add('open');
+  $('title').textContent = '¿Cuánto habrá aquí?';
+  show('scr');
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+});
+$('no').addEventListener('click', () => { $('msg').textContent = NO[nos++ % NO.length]; shake(.6); });
+
+const reveal = () => {
+  if (done) return;
+  done = true; scratching = false;
+  foil.classList.add('off');
+  $('monto').removeAttribute('aria-hidden');
+  $('title').textContent = '¡Es todo para ti!';
+  show('end'); $('end').focus({ preventScroll: true });
+  party();
+};
+$('skip').addEventListener('click', reveal);
+
+const start = () => {
+  const r = REGALOS[location.hash.slice(1).toLowerCase()] || GENERAL;
+  n = nos = lock = moves = 0; visited = []; done = scratching = false;
+  $('para').textContent = 'Para ' + r.nombre;
+  $('monto').textContent = MONEDA + r.monto;
+  $('monto').setAttribute('aria-hidden', 'true');
+  $('title').textContent = 'Hay un regalo con tu nombre';
+  $('msg').textContent = '';
+  si.textContent = 'Sí'; si.style.transform = '';
+  card.classList.remove('open'); foil.classList.remove('off');
+  show('ask'); paint();
+};
+$('again').addEventListener('click', () => { start(); scrollTo(0, 0); });
+addEventListener('hashchange', start);
+document.fonts?.load('30px "Berkshire Swash"').then(() => { if (!moves && !done) paint(); }).catch(() => {});
+
+/* ---------- Nieve y confeti ---------- */
+const air = $('sky'), a = air.getContext('2d');
+let bits = [], flakes = [];
+const fit = () => { air.width = innerWidth; air.height = innerHeight; hills(); if (visited && n < ESCAPES) { si.style.transform = ''; visited = []; } };
+const party = () => {
+  if (calm) return;
+  const r = card.getBoundingClientRect();
+  for (let i = 0; i < 130; i++) bits.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, vx: (Math.random() - .5) * 17, vy: -Math.random() * 15 - 2, t: Math.random() * 6, c: ['#f6c453', '#fffaf4', '#3fa37c', '#ee5562'][i % 4] });
+};
+const tick = () => {
+  a.clearRect(0, 0, air.width, air.height);
+  a.fillStyle = '#fff';
+  const floor = document.querySelector('.ground').getBoundingClientRect().top; // los copos no tapan el texto
+  for (const f of flakes) {
+    f.y += f.s; f.p += .015;
+    if (f.y > floor) f.y = -8;
+    a.globalAlpha = .75; a.beginPath(); a.arc(f.x * air.width + Math.sin(f.p) * 14, f.y, f.r, 0, 7); a.fill();
+  }
+  a.globalAlpha = 1;
+  for (const b of bits) {
+    b.x += b.vx; b.y += b.vy; b.vy += .32; b.vx *= .985; b.t += .15;
+    a.save(); a.translate(b.x, b.y); a.rotate(b.t); a.scale(1, Math.cos(b.t * 1.7)); a.fillStyle = b.c; a.fillRect(-5, -4, 10, 8); a.restore();
+  }
+  bits = bits.filter(b => b.y < air.height + 20);
+  requestAnimationFrame(tick);
+};
+start();
+fit();
+addEventListener('resize', fit);
+if (!calm) {
+  flakes = Array.from({ length: 55 }, () => ({ x: Math.random(), y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, s: .4 + Math.random() * 1.1, p: Math.random() * 6 }));
+  tick();
+}
+}
+</script>
+</body>
+</html>
